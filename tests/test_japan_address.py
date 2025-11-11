@@ -495,16 +495,16 @@ class TestJapanAddress():
         addr1 = "東京都渋谷区代々木２丁目２番２号"
         addr2 = "東京都渋谷区代々木2-2-2"
 
-        assert ja.compare_address2(addr1, addr2) == 100
+        assert ja.compare_address(addr1, addr2) == 100
 
     def test_compare_address3(self):
         addr1 = "福岡県糟屋郡須惠町大字須恵771番地3"
         addr2 = "福岡県糟屋郡須恵町大字須恵771-3"
 
-        assert ja.compare_address3(addr1, addr2) == 100
+        assert ja.compare_address(addr1, addr2) == 100
 
     def test_compare_address4(self):
         addr1 = "高知県高岡郡檮原町梼原1444番地1"
         addr2 = "高知県高岡郡梼原町梼原1444-1"
 
-        assert ja.compare_address4(addr1, addr2) == 100
+        assert ja.compare_address(addr1, addr2) == 100
