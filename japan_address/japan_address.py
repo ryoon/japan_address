@@ -371,7 +371,7 @@ class JapanAddress():
         return pref, None
 
 
-    def extract_details(self, address, designated=False):
+    def extract_details(self, address, designated=False, ascode=False):
         # addressは都道府県から始まっている前提
         # pref = self.extract_prefecture(address)
         pref, county = self.extract_county(address)
@@ -385,7 +385,12 @@ class JapanAddress():
         else:
             details = re.sub(rf'^{pref}{county}{city}', '', address)   # 都道府県+郡+市区町村を除去
 
-        return pref, city, details
+        if ascode:
+            pref_code = list(self.prefecture_code_to_prefecture(prefecture=pref).keys())
+            city_code = list(self.city_code_to_city(prefecture=pref, city=city,designated=designated).keys())
+            return pref_code[0], city_code[0], details
+        else:
+            return pref, city, details
 
 
     #
@@ -473,9 +478,9 @@ class JapanAddress():
         if address1 == address2:
             return 100
 
-        pref1, city1, details1 = self.extract_details(address1)
-        pref2, city2, details2 = self.extract_details(address2)
-        if pref1 == pref2 and city1 == city2:
+        pref_code1, city_code1, details1 = self.extract_details(address1, ascode=True)
+        pref_code2, city_code2, details2 = self.extract_details(address2, ascode=True)
+        if pref_code1 == pref_code2 and city_code1 == city_code2:
             # details1とdetails2が何パーセント一致するか
             r = SequenceMatcher(None, details1, details2).ratio()
             return 50 + r * 100 / 2

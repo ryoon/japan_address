@@ -10,6 +10,10 @@ pref_list = [
     "東京都",
     "東京都",
 ]
+pref_code_list = [
+    "13",
+    "13",
+]
 county_list = [
     None,
     "西多摩郡"
@@ -17,6 +21,10 @@ county_list = [
 city_list = [
     "千代田区",
     "瑞穂町",
+]
+city_code_list = [
+    "1016",
+    "3035",
 ]
 details_list = [
     "永田町１丁目７−１",
@@ -92,7 +100,7 @@ class TestJapanAddress():
     #
     def test_get_records(self):
         records = ja.get_records()
-        assert len(records) == 1741
+        assert len(records) == 1743
 
         records = ja.get_records(prefecture="北海道", city="札幌市")
         assert len(records) == 1
@@ -446,6 +454,19 @@ class TestJapanAddress():
         pref, city, details = ja.extract_details("千葉県千葉市中央区青葉1の1の1", designated=True)
         assert city == "千葉市中央区"
         assert details == "青葉1の1の1"
+
+    def test_extract_details2(self):
+        for i in range(len(address_list)):
+            pref, city, details = ja.extract_details(address_list[i], ascode=True)
+            assert pref == pref_code_list[i]
+            assert city == city_code_list[i]
+            assert details == details_list[i]
+
+        pref, city, details = ja.extract_details("千葉県千葉市中央区青葉1の1の1", designated=True, ascode=True)
+        assert pref == "12"
+        assert city == "1011"
+        assert details == "青葉1の1の1"
+
     #
     # Utils
     #
