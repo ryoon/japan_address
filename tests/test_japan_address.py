@@ -484,6 +484,8 @@ class TestJapanAddress():
         address = ja.normalize_address("東京都港区六本木二十一丁目二番二号")
         assert address == "東京都港区六本木２１－２－２"
 
+        address = ja.normalize_address("東京都渋谷区代々木2-2-2")
+        assert address == "東京都渋谷区代々木２－２－２"
 
     def test_compare_address(self):
         addr1 = "東京都渋谷区代々木２丁目２番２号"
