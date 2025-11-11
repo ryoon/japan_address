@@ -7,7 +7,7 @@ from difflib import SequenceMatcher
 class JapanAddress():
     conn = None
     cur = None
-    table0 = str.maketrans("1234567890", "１２３４５６７８９０", "")
+    table0 = str.maketrans("1234567890-", "１２３４５６７８９０－", "")
     table1 = str.maketrans("一二三四五六七八九", "１２３４５６７８９", "")
 
     def __init__(self):
