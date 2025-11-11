@@ -10,7 +10,7 @@ pref_list = [
     "東京都",
     "東京都",
 ]
-country_list = [
+county_list = [
     None,
     "西多摩郡"
 ]
@@ -30,9 +30,9 @@ class TestJapanAddress():
     n_to_prefecture = {}
     nn_to_prefecture = {}
     prefecture_list = [] 
-    country_list = []
+    county_list = []
     city_list = []
-    prefecture_country_to_country = {}
+    prefecture_county_to_county = {}
     prefecture_city_to_city = {}
 
     def setup_method(self, method):
@@ -55,14 +55,14 @@ class TestJapanAddress():
 
                 if data[0] not in self.prefecture_list:
                     self.prefecture_list.append(data[0])
-                if data[1] not in self.country_list:
+                if data[1] not in self.county_list:
                     if data[1] != "":
-                        self.country_list.append(data[1])
+                        self.county_list.append(data[1])
                 if data[2] not in self.city_list:
                     if data[4] != "2":
                         self.city_list.append(data[2])
-                if data[1] != "" and data[0]+data[1] not in self.prefecture_country_to_country:
-                    self.prefecture_country_to_country[data[0]+data[1]] = data[1]
+                if data[1] != "" and data[0]+data[1] not in self.prefecture_county_to_county:
+                    self.prefecture_county_to_county[data[0]+data[1]] = data[1]
                 if data[4] != "2":
                     self.prefecture_city_to_city[data[0]+data[2]] = data[2]
                             
@@ -98,7 +98,7 @@ class TestJapanAddress():
         assert len(records) == 1
         assert records[0] == {
             "prefecture": "北海道",
-            "country": "",
+            "county": "",
             "city": "札幌市",
             "pref_code": "01",
             "city_code": "1002",
@@ -122,10 +122,10 @@ class TestJapanAddress():
         assert list0 == list1
 
 
-    def test_get_country_list(self):
+    def test_get_county_list(self):
         # Test Data
-        list0 = self.country_list
-        list1 = ja.get_country_list()
+        list0 = self.county_list
+        list1 = ja.get_county_list()
 
         assert len(list0) == len(list1)
 
@@ -138,11 +138,11 @@ class TestJapanAddress():
         assert list0 == list1
 
         # prefecture
-        list1 = ja.get_country_list(prefecture="")
+        list1 = ja.get_county_list(prefecture="")
         assert len(list1) == 0
         assert list1 == []
 
-        list1 = ja.get_country_list(prefecture="福井県")
+        list1 = ja.get_county_list(prefecture="福井県")
         assert len(list1) == 7
         assert list1 == [
             "吉田郡",
@@ -170,12 +170,12 @@ class TestJapanAddress():
 
         assert list0 == list1
 
-        # prefecture, country
+        # prefecture, county
         list1 = ja.get_city_list(prefecture="")
         assert len(list1) == 0
         assert list1 == []
 
-        list1 = ja.get_city_list(prefecture="福井県", country="大飯郡")
+        list1 = ja.get_city_list(prefecture="福井県", county="大飯郡")
         assert len(list1) == 2
         assert list1 == [
             "高浜町",
@@ -326,9 +326,9 @@ class TestJapanAddress():
         }
 
 
-    def test_prefecture_country_to_country(self):
-        dict0 = self.prefecture_country_to_country
-        dict1 = ja.prefecture_country_to_country()
+    def test_prefecture_county_to_county(self):
+        dict0 = self.prefecture_county_to_county
+        dict1 = ja.prefecture_county_to_county()
 
         assert len(dict0) == len(dict1)
 
@@ -341,10 +341,10 @@ class TestJapanAddress():
 
         assert dict0 == dict1
 
-        dict1 = ja.prefecture_country_to_country(prefecture="")
+        dict1 = ja.prefecture_county_to_county(prefecture="")
         assert dict1 == {}
 
-        dict1 = ja.prefecture_country_to_country(prefecture="福井県")
+        dict1 = ja.prefecture_county_to_county(prefecture="福井県")
         assert dict1 == {
             "福井県吉田郡": "吉田郡",
             "福井県今立郡": "今立郡",
@@ -355,7 +355,7 @@ class TestJapanAddress():
             "福井県三方上中郡": "三方上中郡",
         }
 
-        dict1 = ja.prefecture_country_to_country(prefecture="福井県", country="吉田郡")
+        dict1 = ja.prefecture_county_to_county(prefecture="福井県", county="吉田郡")
         assert dict1 == {
             "福井県吉田郡": "吉田郡",
         }
@@ -420,11 +420,11 @@ class TestJapanAddress():
             assert pref == pref_list[i]
 
 
-    def test_extract_country(self):
+    def test_extract_county(self):
         for i in range(len(address_list)):
-            pref, country = ja.extract_country(address_list[i])
+            pref, county = ja.extract_county(address_list[i])
             assert pref == pref_list[i]
-            assert country == country_list[i]
+            assert county == county_list[i]
 
 
     def test_extract_city(self):

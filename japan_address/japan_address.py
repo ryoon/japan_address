@@ -21,7 +21,7 @@ class JapanAddress():
             # テーブル作成
             sql = '''CREATE TABLE local_government (
                     prefecture TEXT,
-                    country TEXT,
+                    county TEXT,
                     city TEXT,
                     pref_code TEXT,
                     city_code TEXT,
@@ -39,7 +39,7 @@ class JapanAddress():
                 data = line.strip().split(",")
 
                 prefecture = data[0]
-                country = data[1]
+                county = data[1]
                 city = data[2]
                 code = data[3]
                 pref_code = code[:2]
@@ -48,7 +48,7 @@ class JapanAddress():
 
                 sql = f"""INSERT INTO local_government values(
                         '{prefecture}',
-                        '{country}',
+                        '{county}',
                         '{city}',
                         '{pref_code}',
                         '{city_code}',
@@ -65,15 +65,15 @@ class JapanAddress():
     #
     # Level: 0
     #
-    def get_records(self, prefecture=None, country=None, city=None, pref_code=None, city_code=None, designated=False):
+    def get_records(self, prefecture=None, county=None, city=None, pref_code=None, city_code=None, designated=False):
 
-        sql = "SELECT prefecture, country, city, pref_code, city_code, designated FROM local_government"
+        sql = "SELECT prefecture, county, city, pref_code, city_code, designated FROM local_government"
 
         where_clause = []
         if prefecture is not None:
             where_clause.append(f"prefecture = '{prefecture}'")
-        if country is not None:
-            where_clause.append(f"country = '{country}'")
+        if county is not None:
+            where_clause.append(f"county = '{county}'")
         if city is not None:
             where_clause.append(f"city = '{city}'")
         if pref_code is not None:
@@ -93,7 +93,7 @@ class JapanAddress():
         for row in self.cur:
             results.append({
                 'prefecture': row[0],
-                'country': row[1],
+                'county': row[1],
                 'city': row[2],
                 'pref_code': row[3],
                 'city_code': row[4],
@@ -114,8 +114,8 @@ class JapanAddress():
         return results
 
 
-    def get_country_list(self, prefecture=None):
-        sql = "SELECT distinct country FROM local_government WHERE country <> ''"
+    def get_county_list(self, prefecture=None):
+        sql = "SELECT distinct county FROM local_government WHERE county <> ''"
 
         if prefecture is not None:
             sql += f" AND prefecture = '{prefecture}'"
@@ -129,14 +129,14 @@ class JapanAddress():
         return results
 
 
-    def get_city_list(self, prefecture=None, country=None, designated=False):
+    def get_city_list(self, prefecture=None, county=None, designated=False):
         sql = "SELECT distinct city FROM local_government"
 
         where_clause = []
         if prefecture is not None:
             where_clause.append(f"prefecture = '{prefecture}'")
-        if country is not None:
-            where_clause.append(f"country = '{country}'")
+        if county is not None:
+            where_clause.append(f"county = '{county}'")
         if designated:
             where_clause.append(f"designated <> '1'")
         else:
@@ -281,14 +281,14 @@ class JapanAddress():
         return results
 
 
-    def prefecture_country_to_country(self, prefecture=None, country=None):
-        sql = "SELECT distinct prefecture, country FROM local_government WHERE country <> ''"
+    def prefecture_county_to_county(self, prefecture=None, county=None):
+        sql = "SELECT distinct prefecture, county FROM local_government WHERE county <> ''"
 
         where_clause = []
         if prefecture is not None:
             where_clause.append(f"prefecture = '{prefecture}'")
-        if country is not None:
-            where_clause.append(f"country = '{country}'")
+        if county is not None:
+            where_clause.append(f"county = '{county}'")
         if len(where_clause) != 0:
             sql += " AND "
             sql += " AND ".join(where_clause)
@@ -339,13 +339,13 @@ class JapanAddress():
         return None
 
 
-    def extract_country(self, address):
+    def extract_county(self, address):
         # addressは都道府県から始まっている前提
-        for prefecture_country, country in self.prefecture_country_to_country().items():
-            m = re.match(rf"^{prefecture_country}", address)
+        for prefecture_county, county in self.prefecture_county_to_county().items():
+            m = re.match(rf"^{prefecture_county}", address)
             if m is not None:
-                pref = prefecture_country.replace(country, "")
-                return pref, country
+                pref = prefecture_county.replace(county, "")
+                return pref, county
 
         pref = self.extract_prefecture(address)
 
@@ -356,9 +356,9 @@ class JapanAddress():
         # addressは都道府県から始まっている前提
 
         # 郡があったら郡を除去する
-        pref, country = self.extract_country(address)
-        if country is not None:
-            address = address.replace(pref + country, pref)
+        pref, county = self.extract_county(address)
+        if county is not None:
+            address = address.replace(pref + county, pref)
 
         for prefecture_city, city in self.prefecture_city_to_city(designated=designated).items():
             m = re.match(rf"^{prefecture_city}", address)
@@ -374,16 +374,16 @@ class JapanAddress():
     def extract_details(self, address, designated=False):
         # addressは都道府県から始まっている前提
         # pref = self.extract_prefecture(address)
-        pref, country = self.extract_country(address)
+        pref, county = self.extract_county(address)
         pref, city = self.extract_city(address, designated=designated)
 
         # 都道府県、市区町村のいずれかが検出されなかった場合は失敗としてNoneを返却
         if pref is None or city is None:
             return None, None, None
-        if country is None:
+        if county is None:
             details = re.sub(rf'^{pref}{city}', '', address)            # 都道府県+市区町村を除去
         else:
-            details = re.sub(rf'^{pref}{country}{city}', '', address)   # 都道府県+郡+市区町村を除去
+            details = re.sub(rf'^{pref}{county}{city}', '', address)   # 都道府県+郡+市区町村を除去
 
         return pref, city, details
 
@@ -409,10 +409,10 @@ class JapanAddress():
         prefecture_list = []
 
         # 郡から始まっているケース
-        for prefecture_country, country in self.prefecture_country_to_country().items():
-            m = re.match(rf"^{country}", address)
+        for prefecture_county, county in self.prefecture_county_to_county().items():
+            m = re.match(rf"^{county}", address)
             if m is not None:
-                pref = prefecture_country.replace(country, "")
+                pref = prefecture_county.replace(county, "")
                 prefecture_list.append(pref)
         
         # 市区町村からは始まっているケース
